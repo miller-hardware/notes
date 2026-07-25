@@ -70,6 +70,45 @@ body{font-family:'Barlow',sans-serif;font-size:16px;color:var(--dark);background
 .subj-meta{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.5}
 .subj-count{background:var(--off);border-radius:20px;padding:4px 12px;font-size:13px;font-weight:700;color:var(--gray2);flex-shrink:0}
 
+/* SEARCH */
+.search-wrap{position:relative;margin-bottom:14px}
+.search-input{width:100%;padding:10px 34px 10px 12px;border:1.5px solid var(--silver);border-radius:4px;font-size:15px;font-family:'Barlow',sans-serif;color:var(--dark);background:var(--white);outline:none}
+.search-input:focus{border-color:var(--dark)}
+.search-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;color:var(--muted);cursor:pointer;line-height:1;padding:2px 6px}
+.search-clear:hover{color:var(--dark)}
+.search-head{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.search-crumb{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--red);margin-bottom:4px}
+.search-hit{background:var(--white);border:1.5px solid var(--silver);border-radius:5px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.search-hit:hover{border-color:#bbb}
+.search-snip{font-size:14px;color:var(--gray2);line-height:1.5;margin-top:4px}
+.search-snip mark{background:#ffe89a;color:var(--dark);padding:0 2px;border-radius:2px}
+
+/* TYPE PILLS */
+.type-pill{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:10px;flex-shrink:0;display:inline-block}
+.type-pill.question{background:#e4eef8;color:var(--blue)}
+.type-pill.issue{background:#fae3e3;color:var(--red)}
+.type-pill.idea{background:#f3e8f8;color:#7b3a95}
+.type-pill.forus{background:#e8efe4;color:var(--green)}
+.type-opt{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:5px 11px;border-radius:10px;border:1.5px solid var(--silver);background:var(--white);cursor:pointer;color:var(--gray2);font-family:'Barlow',sans-serif}
+.type-opt.question.sel{background:#e4eef8;border-color:var(--blue);color:var(--blue)}
+.type-opt.issue.sel{background:#fae3e3;border-color:var(--red);color:var(--red)}
+.type-opt.idea.sel{background:#f3e8f8;border-color:#7b3a95;color:#7b3a95}
+.type-opt.forus.sel{background:#e8efe4;border-color:var(--green);color:var(--green)}
+.type-row{display:flex;gap:6px;flex-wrap:wrap}
+.note-num{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;color:var(--muted);letter-spacing:.03em}
+.note-tagline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+
+/* PHOTOS */
+.photo-strip{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.photo-thumb{position:relative;width:84px;height:84px;border-radius:5px;overflow:hidden;border:1.5px solid var(--silver);background:var(--off)}
+.photo-thumb img{width:100%;height:100%;object-fit:cover;cursor:pointer;display:block}
+.photo-rm{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.65);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:12px;line-height:1;cursor:pointer;padding:0}
+.photo-rm:hover{background:var(--red)}
+.photo-pending{font-size:13px;color:var(--muted);font-style:italic;padding:6px 0}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px}
+.lightbox img{max-width:100%;max-height:90vh;object-fit:contain;border-radius:4px}
+.lightbox-close{position:absolute;top:14px;right:18px;background:none;border:none;color:#fff;font-size:34px;cursor:pointer;line-height:1}
+
 /* NOTES — flowing list, each note shown with its full reply thread inline */
 .note-block{margin-bottom:28px}
 .note-block + .note-block{border-top:2px solid var(--silver);padding-top:24px}
@@ -153,6 +192,10 @@ body{font-family:'Barlow',sans-serif;font-size:16px;color:var(--dark);background
 
 <!-- BOARD -->
 <div id="view-board" class="view">
+  <div class="search-wrap">
+    <input type="text" id="search-input" class="search-input" placeholder="Search all notes and replies..." oninput="onSearchInput()" />
+    <button id="search-clear" class="search-clear hidden" onclick="clearSearch()" title="Clear search">&times;</button>
+  </div>
   <div id="board-body"></div>
 </div>
 
@@ -160,9 +203,14 @@ body{font-family:'Barlow',sans-serif;font-size:16px;color:var(--dark);background
 <div id="view-export" class="view hidden">
   <div class="export-card">
     <h2>Export for Rundoo</h2>
-    <div class="radio-row">
-      <label><input type="radio" name="exp-scope" value="all" checked> All notes</label>
-      <label><input type="radio" name="exp-scope" value="open"> Open only</label>
+    <div class="field">
+      <label>What goes in the report?</label>
+      <select id="exp-scope">
+        <option value="rundoo">For Rundoo &mdash; everything except "For Us"</option>
+        <option value="rundoo-open">For Rundoo &mdash; open items only</option>
+        <option value="forus">Our internal list &mdash; "For Us" only</option>
+        <option value="all">Everything</option>
+      </select>
     </div>
     <button class="btn btn-red" onclick="exportReport()">Generate Report</button>
     <div class="hint" style="margin-top:8px">Opens a printable page &mdash; use your browser's Print &rarr; Save as PDF.</div>
@@ -242,6 +290,11 @@ body{font-family:'Barlow',sans-serif;font-size:16px;color:var(--dark);background
 <div id="modal-note" class="modal hidden">
   <div class="modal-title">New Note</div>
   <div class="field">
+    <label>What is this?</label>
+    <div class="type-row" id="note-type-row"></div>
+    <div class="hint">"For Us" stays out of the Rundoo report.</div>
+  </div>
+  <div class="field">
     <label>Title</label>
     <input type="text" id="note-title-input" placeholder="What's the issue?" maxlength="150" />
   </div>
@@ -249,10 +302,22 @@ body{font-family:'Barlow',sans-serif;font-size:16px;color:var(--dark);background
     <label>Details</label>
     <textarea id="note-body-input" rows="6" placeholder="What happened, what you expected, steps to reproduce..."></textarea>
   </div>
+  <div class="field">
+    <label>Photos</label>
+    <input type="file" id="note-photo-input" accept="image/*" multiple onchange="onPickPhotos(event)" style="font-size:14px" />
+    <div class="hint">On a phone this lets you take a picture or pick one from your camera roll.</div>
+    <div id="note-photo-strip" class="photo-strip"></div>
+    <div id="note-photo-status" class="photo-pending hidden">Working on the photo...</div>
+  </div>
   <div class="modal-footer">
     <button class="btn" onclick="closeModal()">Cancel</button>
     <button class="btn btn-red" onclick="doCreateNote()">Post</button>
   </div>
+</div>
+
+<div id="lightbox" class="lightbox hidden" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+  <img id="lightbox-img" src="" alt="">
 </div>
 
 <div id="toast" class="toast"></div>
@@ -272,6 +337,19 @@ var ADMIN_CODE = "8704494255";
 var DB_SUBJ = "mn_subjects";
 var DB_NOTE = "mn_notes";
 var DB_REPLY = "mn_replies";
+var DB_COUNTER = "mn_noteCounter";
+var DB_PHOTO = "mn_photodata";
+
+// What a note IS, kept separate from what state it's in. "forus" is internal —
+// it never lands in the report we hand Rundoo.
+var NOTE_TYPES = {
+  question: { label: 'Question', full: 'Question for Rundoo' },
+  issue:    { label: 'Issue',    full: 'Issue' },
+  idea:     { label: 'Idea',     full: 'Idea' },
+  forus:    { label: 'For Us',   full: 'For Us (internal)' }
+};
+var TYPE_ORDER = ['question', 'issue', 'idea', 'forus'];
+function noteType(n) { return (n && n.type && NOTE_TYPES[n.type]) ? n.type : 'question'; }
 
 var db;
 var isAdmin = false;
@@ -281,6 +359,9 @@ var screen = "subjects"; // subjects | notes
 var curSubjectId = null;
 var replyOpenFor = null; // id of a note or reply currently showing its (expanded) composer
 var editingId = null; // id of a note or reply currently showing its inline edit form
+var pickType = 'question'; // type selected in the New Note modal
+var pendingPhotos = []; // photos uploaded but not yet attached to a saved note
+var searchQuery = "";
 
 var subjects = {};
 var notes = {};
@@ -337,6 +418,9 @@ function showTab(t) {
     document.getElementById('view-' + n).classList.toggle('hidden', n !== t);
     document.getElementById('tbl-' + n).classList.toggle('active', n === t);
   });
+  // Search only applies to the board; the wrap lives inside #view-board so it
+  // hides with the tab automatically, but clear any stale query on the way out.
+  if (t !== 'board' && searchQuery) clearSearch();
   if (t === 'board') renderBoard();
   if (t === 'export') renderExport();
 }
@@ -421,6 +505,233 @@ function goNotes(subjectId) {
   renderBoard();
 }
 
+/* ---- PHOTOS ---- */
+
+// Photo bytes live in their own DB node, NOT inline on the note. The note only
+// carries {id,name}, so the always-on notes listener stays small and phones
+// fetch image data only for photos actually on screen (see hydratePhotos).
+// Firebase Storage would be the natural home, but the bucket rules reject
+// unauthenticated writes, so the database is where these can live today.
+var photoCache = {};
+
+function compressAndUpload(file, cb) {
+  var reader = new FileReader();
+  reader.onerror = function() { cb(null); };
+  reader.onload = function(e) {
+    var img = new Image();
+    img.onerror = function() { cb(null); };
+    img.onload = function() {
+      var MAX = 1400;
+      var w = img.width, h = img.height;
+      if (w > MAX || h > MAX) {
+        if (w > h) { h = Math.round(h * (MAX / w)); w = MAX; }
+        else { w = Math.round(w * (MAX / h)); h = MAX; }
+      }
+      var canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      var safeName = (file.name || 'photo.jpg').replace(/[^a-zA-Z0-9._-]/g, '_');
+      var dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+      var ref = db.ref(DB_PHOTO).push();
+      ref.set({ data: dataUrl, createdAt: Date.now() }, function(err) {
+        if (err) { cb(null); return; }
+        photoCache[ref.key] = dataUrl;
+        cb({ id: ref.key, name: safeName });
+      });
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// Returns a src if we already have the bytes; otherwise '' and hydratePhotos
+// fills it in once the fetch lands.
+function photoSrc(p) {
+  if (!p) return '';
+  if (p.data) return p.data;            // legacy inline photos
+  if (p.id && photoCache[p.id]) return photoCache[p.id];
+  return '';
+}
+
+// Fetch bytes for any <img data-photo-id> the last render left empty.
+function hydratePhotos() {
+  var pending = document.querySelectorAll('img[data-photo-id]');
+  Array.prototype.forEach.call(pending, function(el) {
+    var pid = el.getAttribute('data-photo-id');
+    if (!pid) return;
+    if (photoCache[pid]) { el.src = photoCache[pid]; el.removeAttribute('data-photo-id'); return; }
+    db.ref(DB_PHOTO + '/' + pid + '/data').once('value').then(function(snap) {
+      var d = snap.val();
+      if (!d) return;
+      photoCache[pid] = d;
+      // Re-query: the board may have re-rendered while this was in flight.
+      var live = document.querySelectorAll('img[data-photo-id="' + pid + '"]');
+      Array.prototype.forEach.call(live, function(x) { x.src = d; x.removeAttribute('data-photo-id'); });
+    }).catch(function() {});
+  });
+}
+
+// Pull down every photo referenced by these notes — used before an export,
+// where the images have to be embedded rather than lazily filled in.
+function preloadPhotos(noteList) {
+  var ids = [];
+  noteList.forEach(function(p) {
+    (p[1].photos || []).forEach(function(ph) {
+      if (ph.id && !photoCache[ph.id] && ids.indexOf(ph.id) === -1) ids.push(ph.id);
+    });
+  });
+  if (!ids.length) return Promise.resolve();
+  return Promise.all(ids.map(function(pid) {
+    return db.ref(DB_PHOTO + '/' + pid + '/data').once('value').then(function(snap) {
+      if (snap.val()) photoCache[pid] = snap.val();
+    }).catch(function() {});
+  }));
+}
+
+// Photos picked in the New Note modal, before the note exists.
+function onPickPhotos(ev) {
+  var files = Array.prototype.slice.call(ev.target.files || []);
+  ev.target.value = '';
+  if (!files.length) return;
+  var status = document.getElementById('note-photo-status');
+  var remaining = files.length;
+  status.textContent = remaining > 1 ? ('Working on ' + remaining + ' photos...') : 'Working on the photo...';
+  status.classList.remove('hidden');
+  files.forEach(function(f) {
+    compressAndUpload(f, function(photo) {
+      if (photo) pendingPhotos.push(photo); else toast('One photo failed to upload');
+      remaining--;
+      if (remaining <= 0) status.classList.add('hidden');
+      renderPendingPhotos();
+    });
+  });
+}
+
+function renderPendingPhotos() {
+  var strip = document.getElementById('note-photo-strip');
+  var html = '';
+  pendingPhotos.forEach(function(p, i) {
+    html += '<div class="photo-thumb"><img src="' + esc(photoSrc(p)) + '" onclick="openPendingLightbox(' + i + ')">' +
+      '<button class="photo-rm" onclick="removePendingPhoto(' + i + ')">&times;</button></div>';
+  });
+  strip.innerHTML = html;
+}
+
+function openPendingLightbox(i) {
+  var p = pendingPhotos[i];
+  if (p) openLightbox(photoSrc(p));
+}
+
+function removePendingPhoto(i) {
+  var p = pendingPhotos[i];
+  if (p && p.id) db.ref(DB_PHOTO + '/' + p.id).remove().catch(function() {});
+  pendingPhotos.splice(i, 1);
+  renderPendingPhotos();
+}
+
+// Photos added to a note that already exists.
+function addPhotoToNote(noteId) {
+  var inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'image/*';
+  inp.multiple = true;
+  inp.onchange = function(ev) {
+    var files = Array.prototype.slice.call(ev.target.files || []);
+    if (!files.length) return;
+    toast(files.length > 1 ? 'Uploading photos...' : 'Uploading photo...');
+    var remaining = files.length;
+    var added = [];
+    files.forEach(function(f) {
+      compressAndUpload(f, function(photo) {
+        if (photo) added.push(photo); else toast('Photo upload failed');
+        remaining--;
+        if (remaining > 0) return;
+        if (!added.length) return;
+        var n = notes[noteId];
+        if (!n) return;
+        var photos = (n.photos || []).concat(added);
+        db.ref(DB_NOTE + '/' + noteId).update({ photos: photos }, function(err) {
+          if (err) { toast('Save failed'); return; }
+          toast('Photo added');
+          if (curTab === 'board') renderBoard();
+        });
+      });
+    });
+  };
+  inp.click();
+}
+
+function removeNotePhoto(noteId, idx) {
+  var n = notes[noteId];
+  if (!n || !canDelete(n.author)) return;
+  if (!confirm('Remove this photo?')) return;
+  var photos = (n.photos || []).slice();
+  var p = photos[idx];
+  if (p && p.id) db.ref(DB_PHOTO + '/' + p.id).remove().catch(function() {});
+  photos.splice(idx, 1);
+  db.ref(DB_NOTE + '/' + noteId).update({ photos: photos }, function(err) {
+    if (err) { toast('Remove failed'); return; }
+    toast('Photo removed');
+    if (curTab === 'board') renderBoard();
+  });
+}
+
+function openLightbox(src) {
+  if (!src) { toast('Photo still loading...'); return; }
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox').classList.remove('hidden');
+}
+
+// Look the photo up at click time so a not-yet-hydrated thumbnail still opens.
+function openLightboxFor(noteId, idx) {
+  var n = notes[noteId];
+  if (!n || !n.photos || !n.photos[idx]) return;
+  var p = n.photos[idx];
+  var src = photoSrc(p);
+  if (src) { openLightbox(src); return; }
+  if (!p.id) return;
+  db.ref(DB_PHOTO + '/' + p.id + '/data').once('value').then(function(snap) {
+    if (!snap.val()) { toast('Photo unavailable'); return; }
+    photoCache[p.id] = snap.val();
+    openLightbox(snap.val());
+  }).catch(function() { toast('Photo unavailable'); });
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.add('hidden');
+  document.getElementById('lightbox-img').src = '';
+}
+
+/* ---- SEARCH ---- */
+
+function onSearchInput() {
+  searchQuery = document.getElementById('search-input').value.trim();
+  document.getElementById('search-clear').classList.toggle('hidden', !searchQuery);
+  renderBoard();
+}
+
+function clearSearch() {
+  document.getElementById('search-input').value = '';
+  searchQuery = '';
+  document.getElementById('search-clear').classList.add('hidden');
+  renderBoard();
+}
+
+function snippet(text, q, len) {
+  text = text || '';
+  var lower = text.toLowerCase();
+  var at = lower.indexOf(q.toLowerCase());
+  if (at === -1) return esc(text.length > len ? text.slice(0, len) + '…' : text);
+  var start = Math.max(0, at - 40);
+  var end = Math.min(text.length, at + q.length + 60);
+  // Escape each piece on its own so the <mark> survives but the matched text
+  // itself can never inject HTML.
+  var pre = (start > 0 ? '…' : '') + text.slice(start, at);
+  var hit = text.slice(at, at + q.length);
+  var post = text.slice(at + q.length, end) + (end < text.length ? '…' : '');
+  return esc(pre) + '<mark>' + esc(hit) + '</mark>' + esc(post);
+}
+
 /* ---- SUBJECTS ---- */
 
 function openSubjectModal() {
@@ -462,8 +773,38 @@ function deleteSubject(id) {
 function openNoteModal() {
   document.getElementById('note-title-input').value = '';
   document.getElementById('note-body-input').value = '';
+  document.getElementById('note-photo-status').classList.add('hidden');
+  pendingPhotos = [];
+  pickType = 'question';
+  renderTypeRow();
+  renderPendingPhotos();
   openModal('modal-note');
   setTimeout(function() { document.getElementById('note-title-input').focus(); }, 80);
+}
+
+function renderTypeRow() {
+  var html = '';
+  TYPE_ORDER.forEach(function(t) {
+    html += '<button class="type-opt ' + t + (pickType === t ? ' sel' : '') +
+      '" onclick="pickNoteType(\'' + t + '\')">' + esc(NOTE_TYPES[t].label) + '</button>';
+  });
+  document.getElementById('note-type-row').innerHTML = html;
+}
+
+function pickNoteType(t) {
+  pickType = t;
+  renderTypeRow();
+}
+
+// Sequential, human-quotable note numbers. A transaction keeps two people
+// posting at the same moment from landing on the same number.
+function nextNoteNum(cb) {
+  db.ref(DB_COUNTER).transaction(function(cur) {
+    return (cur || 0) + 1;
+  }, function(err, committed, snap) {
+    if (err || !committed || !snap) { cb(null); return; }
+    cb(snap.val());
+  });
 }
 
 function doCreateNote() {
@@ -471,17 +812,26 @@ function doCreateNote() {
   var body = document.getElementById('note-body-input').value.trim();
   if (!title) { toast('Needs a title'); return; }
   if (!myName) { closeModal(); openNameModal(true); return; }
-  db.ref(DB_NOTE).push({
-    subjectId: curSubjectId,
-    title: title,
-    body: body,
-    author: myName,
-    createdAt: Date.now(),
-    status: 'open'
-  }, function(err) {
-    if (err) { toast('Save failed'); return; }
-    closeModal();
-    toast('Posted');
+  var photos = pendingPhotos.slice();
+  var type = pickType;
+  nextNoteNum(function(num) {
+    var rec = {
+      subjectId: curSubjectId,
+      title: title,
+      body: body,
+      author: myName,
+      createdAt: Date.now(),
+      status: 'open',
+      type: type
+    };
+    if (num) rec.num = num;
+    if (photos.length) rec.photos = photos;
+    db.ref(DB_NOTE).push(rec, function(err) {
+      if (err) { toast('Save failed'); return; }
+      pendingPhotos = [];
+      closeModal();
+      toast('Posted');
+    });
   });
 }
 
@@ -508,8 +858,10 @@ function saveNoteEdit(id) {
   if (!n || !canDelete(n.author)) return;
   var title = document.getElementById('et-title-' + id).value.trim();
   var body = document.getElementById('et-body-' + id).value.trim();
+  var typeSel = document.getElementById('et-type-' + id);
+  var type = typeSel ? typeSel.value : noteType(n);
   if (!title) { toast('Needs a title'); return; }
-  db.ref(DB_NOTE + '/' + id).update({ title: title, body: body, editedAt: Date.now() }, function(err) {
+  db.ref(DB_NOTE + '/' + id).update({ title: title, body: body, type: type, editedAt: Date.now() }, function(err) {
     if (err) { toast('Save failed'); return; }
     editingId = null;
     toast('Note updated');
@@ -591,8 +943,11 @@ function saveReplyEdit(id) {
 
 function renderBoard() {
   var el = document.getElementById('board-body');
-  if (screen === 'subjects') { el.innerHTML = renderSubjectsHtml(); return; }
-  if (screen === 'notes') { el.innerHTML = renderNotesHtml(); return; }
+  // A live search overrides whichever screen you were on; clearing it drops you back.
+  if (searchQuery) { el.innerHTML = renderSearchHtml(); }
+  else if (screen === 'subjects') { el.innerHTML = renderSubjectsHtml(); }
+  else if (screen === 'notes') { el.innerHTML = renderNotesHtml(); }
+  hydratePhotos();
 }
 
 function renderSubjectsHtml() {
@@ -648,17 +1003,96 @@ function statusLabel(s) {
   return s === 'fixed' ? 'Fixed' : s === 'sent' ? 'Sent to Rundoo' : 'Open';
 }
 
+function renderNotePhotosHtml(id, n, showRemove) {
+  var photos = n.photos || [];
+  if (!photos.length) return '';
+  var html = '<div class="photo-strip">';
+  photos.forEach(function(p, i) {
+    var src = photoSrc(p);
+    // Empty src + data-photo-id means "not fetched yet"; hydratePhotos fills it.
+    html += '<div class="photo-thumb"><img src="' + esc(src) + '"' +
+      (src ? '' : ' data-photo-id="' + esc(p.id || '') + '"') +
+      ' alt="' + esc(p.name || 'photo') +
+      '" onclick="openLightboxFor(\'' + id + '\',' + i + ')">';
+    if (showRemove && canDelete(n.author)) {
+      html += '<button class="photo-rm" onclick="removeNotePhoto(\'' + id + '\',' + i + ')">&times;</button>';
+    }
+    html += '</div>';
+  });
+  html += '</div>';
+  return html;
+}
+
+// Flat search across note titles, note bodies, and reply bodies.
+function renderSearchHtml() {
+  var q = searchQuery.toLowerCase();
+  var hits = [];
+  Object.keys(notes).forEach(function(nid) {
+    var n = notes[nid];
+    var inTitle = (n.title || '').toLowerCase().indexOf(q) !== -1;
+    var inBody = (n.body || '').toLowerCase().indexOf(q) !== -1;
+    if (inTitle || inBody) {
+      // The title is already shown in bold above the snippet, so when the hit is
+      // in the title, use the body as context instead of repeating it.
+      hits.push({ noteId: nid, note: n, where: 'note', text: inBody ? n.body : (n.body || n.title) });
+    }
+  });
+  Object.keys(replies).forEach(function(rid) {
+    var r = replies[rid];
+    if ((r.body || '').toLowerCase().indexOf(q) === -1) return;
+    var n = notes[r.noteId];
+    if (!n) return;
+    hits.push({ noteId: r.noteId, note: n, where: 'reply', text: r.body, author: r.author });
+  });
+  var html = '<div class="search-head">' + hits.length + ' result' + (hits.length === 1 ? '' : 's') + ' for "' + esc(searchQuery) + '"</div>';
+  if (!hits.length) {
+    html += '<div style="text-align:center;padding:32px 0;color:var(--muted)">Nothing matched. Try a shorter word.</div>';
+    return html;
+  }
+  hits.sort(function(a, b) { return (b.note.createdAt || 0) - (a.note.createdAt || 0); });
+  hits.forEach(function(h) {
+    var subj = subjects[h.note.subjectId];
+    html += '<div class="search-hit" onclick="goNotesFromSearch(\'' + h.note.subjectId + '\')">';
+    html += '<div class="search-crumb">' + esc(subj ? subj.title : 'Unknown') +
+      (h.where === 'reply' ? ' &middot; reply' : '') + '</div>';
+    html += '<div class="note-tagline">';
+    if (h.note.num) html += '<span class="note-num">#' + h.note.num + '</span>';
+    html += '<span class="type-pill ' + noteType(h.note) + '">' + esc(NOTE_TYPES[noteType(h.note)].label) + '</span>';
+    html += '<span style="font-weight:700">' + esc(h.note.title) + '</span>';
+    html += '</div>';
+    html += '<div class="search-snip">' + snippet(h.text, searchQuery, 160) + '</div>';
+    html += '</div>';
+  });
+  return html;
+}
+
+function goNotesFromSearch(subjectId) {
+  clearSearch();
+  goNotes(subjectId);
+}
+
 // A note plus its full reply thread, stair-stepped inline — no click-through needed.
 function renderNoteBlockHtml(id, n) {
   var html = '<div class="note-block">';
   html += '<div class="thread-note">';
   if (editingId === id) {
+    html += '<div class="field"><label>What is this?</label><select id="et-type-' + id + '">';
+    TYPE_ORDER.forEach(function(t) {
+      html += '<option value="' + t + '"' + (noteType(n) === t ? ' selected' : '') + '>' + esc(NOTE_TYPES[t].full) + '</option>';
+    });
+    html += '</select></div>';
     html += '<div class="field"><input type="text" id="et-title-' + id + '" value="' + esc(n.title) + '" maxlength="150"></div>';
     html += '<div class="field"><textarea id="et-body-' + id + '" rows="5">' + esc(n.body || '') + '</textarea></div>';
-    html += '<div style="display:flex;gap:8px"><button class="btn btn-sm btn-red" onclick="saveNoteEdit(\'' + id + '\')">Save</button><button class="btn btn-sm btn-ghost" onclick="toggleEdit(\'' + id + '\')">Cancel</button></div>';
+    html += renderNotePhotosHtml(id, n, true);
+    html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-sm btn-red" onclick="saveNoteEdit(\'' + id + '\')">Save</button><button class="btn btn-sm btn-ghost" onclick="toggleEdit(\'' + id + '\')">Cancel</button><button class="btn btn-sm btn-ghost" onclick="addPhotoToNote(\'' + id + '\')">+ Photo</button></div>';
   } else {
+    html += '<div class="note-tagline">';
+    if (n.num) html += '<span class="note-num">#' + n.num + '</span>';
+    html += '<span class="type-pill ' + noteType(n) + '">' + esc(NOTE_TYPES[noteType(n)].label) + '</span>';
+    html += '</div>';
     html += '<div class="thread-title">' + esc(n.title) + '</div>';
     if (n.body) html += '<div class="thread-body">' + esc(n.body) + '</div>';
+    html += renderNotePhotosHtml(id, n, false);
     html += '<div class="thread-meta"><span>' + esc(n.author) + '</span><span>&middot;</span><span>' + fmtDate(n.createdAt) + '</span>' +
       (n.editedAt ? '<span title="Edited ' + fmtDate(n.editedAt) + '">(edited)</span>' : '') + '</div>';
     html += '<div class="status-pills">';
@@ -670,6 +1104,7 @@ function renderNoteBlockHtml(id, n) {
     html += '<button class="btn btn-sm" onclick="toggleReplyBox(\'' + id + '\')">Reply</button>';
     if (canDelete(n.author)) {
       html += '<button class="btn btn-sm btn-ghost" onclick="toggleEdit(\'' + id + '\')">Edit</button>';
+      html += '<button class="btn btn-sm btn-ghost" onclick="addPhotoToNote(\'' + id + '\')">+ Photo</button>';
       html += '<button class="btn btn-sm btn-ghost" style="color:var(--red)" onclick="deleteNote(\'' + id + '\')">Delete note</button>';
     }
     html += '</div>';
@@ -732,50 +1167,106 @@ function renderExport() {
   document.getElementById('admin-danger').classList.toggle('hidden', !isAdmin);
 }
 
+function noteInScope(n, scope) {
+  var t = noteType(n);
+  if (scope === 'all') return true;
+  if (scope === 'forus') return t === 'forus';
+  if (scope === 'rundoo') return t !== 'forus';
+  if (scope === 'rundoo-open') return t !== 'forus' && n.status === 'open';
+  return true;
+}
+
 function exportReport() {
-  var scope = document.querySelector('input[name="exp-scope"]:checked').value;
+  var scope = document.getElementById('exp-scope').value;
+  var scopeLabel = scope === 'forus' ? 'internal list — "For Us" items only' :
+    scope === 'rundoo-open' ? 'open items for Rundoo' :
+    scope === 'all' ? 'everything, including internal notes' : 'items for Rundoo';
   var subjList = Object.entries(subjects).sort(function(a, b) { return (a[1].title || '').localeCompare(b[1].title || ''); });
-  var anyContent = false;
-  var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Miller Notes — Rundoo Integration Report</title>' +
+
+  var included = Object.entries(notes).filter(function(p) { return noteInScope(p[1], scope); });
+  if (!included.length) { toast('Nothing matches that selection'); return; }
+
+  var needsPhotos = included.some(function(p) { return (p[1].photos || []).length; });
+  if (needsPhotos && !included.every(function(p) { return (p[1].photos || []).every(function(ph) { return photoSrc(ph); }); })) {
+    // Images have to be embedded in the report, so pull any we haven't cached
+    // yet and re-run once they're in hand.
+    toast('Gathering photos...');
+    preloadPhotos(included).then(function() { exportReport(); });
+    return;
+  }
+
+  var byType = {}, byStatus = { open: 0, fixed: 0, sent: 0 };
+  included.forEach(function(p) {
+    var t = noteType(p[1]);
+    byType[t] = (byType[t] || 0) + 1;
+    if (byStatus[p[1].status] !== undefined) byStatus[p[1].status]++;
+  });
+
+  var esc2 = function(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+  var nl = function(s) { return esc2(s).replace(/\n/g, '<br>'); };
+
+  var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Miller Notes — Rundoo Transition Report</title>' +
     '<style>body{font-family:Georgia,serif;font-size:14px;max-width:760px;margin:40px auto;color:#1a1a1a;line-height:1.6}' +
-    'h1{font-size:26px;font-weight:900;margin-bottom:2px}.sub{font-size:13px;color:#888;margin-bottom:36px}' +
+    'h1{font-size:26px;font-weight:900;margin-bottom:2px}.sub{font-size:13px;color:#888;margin-bottom:28px}' +
     'h2{font-size:17px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;border-top:3px solid #1a1a1a;padding-top:8px;margin:30px 0 12px}' +
+    '.summary{background:#f6f4f1;border:1px solid #ddd;border-radius:4px;padding:14px 18px;margin-bottom:30px;font-size:13px}' +
+    '.summary h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;color:#666}' +
+    '.summary-row{display:flex;flex-wrap:wrap;gap:18px}.summary-row div{white-space:nowrap}' +
+    '.summary b{font-size:17px}' +
     '.note{border-left:3px solid #ccc;padding:10px 14px;margin-bottom:16px;break-inside:avoid}' +
-    '.note-title{font-weight:700;font-size:15px}.status{font-size:11px;font-weight:700;text-transform:uppercase;color:#888;margin-left:8px}' +
+    '.note-title{font-weight:700;font-size:15px}' +
+    '.num{color:#999;font-weight:700;margin-right:6px}' +
+    '.tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;border:1px solid #bbb;border-radius:8px;padding:1px 7px;margin-left:8px;color:#555;white-space:nowrap}' +
+    '.status{font-size:11px;font-weight:700;text-transform:uppercase;color:#888;margin-left:8px}' +
     '.note-body{margin:6px 0;color:#333}.note-foot{font-size:12px;color:#999;margin-bottom:6px}' +
+    '.shots{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}' +
+    '.shots img{max-width:240px;max-height:200px;border:1px solid #ddd;border-radius:3px}' +
     '.reply{margin-left:18px;border-left:2px solid #eee;padding:4px 10px;margin-top:6px;font-size:13px}' +
     '.reply-foot{font-size:11px;color:#999}' +
     '@media print{body{margin:20px}}</style></head><body>' +
-    '<h1>Miller Notes</h1><div class="sub">Rundoo integration issues &mdash; ' +
-    (scope === 'open' ? 'open items only' : 'full report') + ' &mdash; printed ' +
+    '<h1>Miller Notes</h1><div class="sub">Rundoo transition &mdash; ' + scopeLabel + ' &mdash; printed ' +
     new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '</div>';
+
+  html += '<div class="summary"><h3>At a glance</h3><div class="summary-row">';
+  html += '<div><b>' + included.length + '</b> item' + (included.length === 1 ? '' : 's') + '</div>';
+  TYPE_ORDER.forEach(function(t) {
+    if (byType[t]) html += '<div><b>' + byType[t] + '</b> ' + esc2(NOTE_TYPES[t].label) + '</div>';
+  });
+  html += '</div><div class="summary-row" style="margin-top:8px;color:#666">';
+  html += '<div><b>' + byStatus.open + '</b> open</div><div><b>' + byStatus.fixed + '</b> fixed</div><div><b>' + byStatus.sent + '</b> sent to Rundoo</div>';
+  html += '</div></div>';
 
   subjList.forEach(function(sp) {
     var sid = sp[0], s = sp[1];
     var noteList = Object.entries(notes).filter(function(p) {
-      return p[1].subjectId === sid && (scope === 'all' || p[1].status === 'open');
-    }).sort(function(a, b) { return a[1].createdAt - b[1].createdAt; });
+      return p[1].subjectId === sid && noteInScope(p[1], scope);
+    }).sort(function(a, b) { return (a[1].num || 0) - (b[1].num || 0) || a[1].createdAt - b[1].createdAt; });
     if (!noteList.length) return;
-    anyContent = true;
-    html += '<h2>' + (s.title || '').replace(/</g, '&lt;') + '</h2>';
+    html += '<h2>' + esc2(s.title) + '</h2>';
     noteList.forEach(function(np) {
       var nid = np[0], n = np[1];
-      html += '<div class="note"><div class="note-title">' + (n.title || '').replace(/</g, '&lt;') +
+      html += '<div class="note"><div class="note-title">' +
+        (n.num ? '<span class="num">#' + n.num + '</span>' : '') + esc2(n.title) +
+        '<span class="tag">' + esc2(NOTE_TYPES[noteType(n)].label) + '</span>' +
         '<span class="status">' + statusLabel(n.status) + '</span></div>';
-      html += '<div class="note-foot">' + (n.author || '').replace(/</g, '&lt;') + ' &middot; ' + fmtDate(n.createdAt) + '</div>';
-      if (n.body) html += '<div class="note-body">' + (n.body || '').replace(/</g, '&lt;').replace(/\n/g, '<br>') + '</div>';
+      html += '<div class="note-foot">' + esc2(n.author) + ' &middot; ' + fmtDate(n.createdAt) + '</div>';
+      if (n.body) html += '<div class="note-body">' + nl(n.body) + '</div>';
+      if (n.photos && n.photos.length) {
+        html += '<div class="shots">';
+        n.photos.forEach(function(p) { html += '<img src="' + esc2(photoSrc(p)) + '">'; });
+        html += '</div>';
+      }
       var noteReplies = Object.entries(replies).filter(function(p) { return p[1].noteId === nid; })
         .sort(function(a, b) { return a[1].createdAt - b[1].createdAt; });
       noteReplies.forEach(function(rp) {
         var r = rp[1];
-        html += '<div class="reply">' + (r.body || '').replace(/</g, '&lt;').replace(/\n/g, '<br>') +
-          '<div class="reply-foot">' + (r.author || '').replace(/</g, '&lt;') + ' &middot; ' + fmtDate(r.createdAt) + '</div></div>';
+        html += '<div class="reply">' + nl(r.body) +
+          '<div class="reply-foot">' + esc2(r.author) + ' &middot; ' + fmtDate(r.createdAt) + '</div></div>';
       });
       html += '</div>';
     });
   });
 
-  if (!anyContent) { toast('Nothing to export yet'); return; }
   html += '</body></html>';
   var w = window.open('', '_blank');
   if (w) { w.document.write(html); w.document.close(); }
@@ -788,7 +1279,9 @@ function clearAllData() {
   Promise.all([
     db.ref(DB_SUBJ).remove(),
     db.ref(DB_NOTE).remove(),
-    db.ref(DB_REPLY).remove()
+    db.ref(DB_REPLY).remove(),
+    db.ref(DB_PHOTO).remove(),
+    db.ref(DB_COUNTER).remove()
   ]).then(function() {
     toast('All data cleared');
     goSubjects();
